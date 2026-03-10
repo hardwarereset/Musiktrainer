@@ -1,0 +1,16 @@
+{
+  "name": "Musiktheorie Trainer",
+  "short_name": "Musiktheorie",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f3b9.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    }
+  ]
+}
