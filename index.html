@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Musiktheorie Trainer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vexflow/3.0.9/vexflow-min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a2e;color:#e0e0e0;font-family:system-ui,sans-serif;min-height:100vh}
+#app{max-width:640px;margin:0 auto;padding:16px}
+h1{color:#a78bfa;font-size:20px;margin-bottom:2px}
+.lbl{color:#94a3b8;font-size:12px;margin-bottom:18px}
+.warn{border-left:4px solid #f59e0b;background:#16213e;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#fcd34d}
+.warn span{color:#e0e0e0;display:block;margin-top:4px}
+.tbtn{width:100%;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:13px 16px;text-align:left;color:#e0e0e0;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tbtn.wk{background:#2d1b4e;border-color:#7c3aed}
+.bdg{font-size:11px;color:#a78bfa;background:#3b1e6e;padding:2px 6px;border-radius:4px;margin-left:8px}
+#quiz{display:none}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bk{background:none;border:none;color:#94a3b8;cursor:pointer;font-size:24px;padding:0;line-height:1}
+.scr{background:#16213e;border-radius:8px;padding:4px 12px;font-size:13px;margin-left:auto;white-space:nowrap}
+.card{background:#16213e;border-radius:14px;padding:18px;margin-bottom:12px}
+.qt{font-size:15px;font-weight:600;color:#e2e8f0;margin-bottom:8px}
+.qs{font-size:13px;color:#a78bfa;background:#1e1b4b;padding:8px 12px;border-radius:8px;margin-bottom:10px}
+#nwrap{background:#fff;border-radius:10px;padding:6px 4px;margin-bottom:10px;min-height:90px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.pbtn{background:#7c3aed;border:none;border-radius:8px;padding:9px 18px;color:#fff;cursor:pointer;font-size:13px;margin-top:4px}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opt{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px 16px;text-align:left;color:#e0e0e0;cursor:pointer;font-size:13px}
+.opt:hover:not(:disabled){background:#263347}
+.opt.ok{background:#14532d!important;border-color:#4ade80!important;color:#4ade80!important}
+.opt.bad{background:#450a0a!important;border-color:#f87171!important;color:#f87171!important}
+.opt.dim{color:#4b5563!important;cursor:default}
+/* Free text input */
+.inp-row{display:flex;gap:8px;margin-bottom:12px}
+.inp{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:11px 14px;color:#e0e0e0;font-size:14px;flex:1;outline:none}
+.inp:focus{border-color:#7c3aed}
+.inp-go{background:#7c3aed;border:none;border-radius:10px;padding:11px 18px;color:#fff;cursor:pointer;font-size:14px;font-weight:600}
+.fb{border-radius:12px;padding:14px;margin-bottom:12px}
+.fb.ok{background:#14532d;border:1px solid #4ade80}
+.fb.bad{background:#450a0a;border:1px solid #f87171}
+.fbt{font-weight:700;margin-bottom:6px}
+.fbt.ok{color:#4ade80}
+.fbt.bad{color:#f87171}
+.fbx{font-size:13px;white-space:pre-wrap;line-height:1.65;color:#e0e0e0}
+.ttbtn{background:none;border:1px solid #334155;border-radius:8px;padding:7px 13px;color:#94a3b8;cursor:pointer;font-size:12px;margin-bottom:8px}
+.tpbox{background:#1e293b;border-radius:10px;padding:13px;margin-bottom:10px}
+.tptxt{font-size:13px;white-space:pre-wrap;line-height:1.7;color:#cbd5e1}
+.nxtbtn{width:100%;background:#7c3aed;border:none;border-radius:10px;padding:14px;color:#fff;cursor:pointer;font-size:15px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home">
+    <h1>🎓 Musiktheorie Trainer</h1>
+    <p class="lbl">Silbernes Abzeichen – Landesmusikschule Tirol</p>
+    <div class="warn">⚠️ Schwerpunkte aus dem letzten Test:
+      <span>Dreiklangsumkehrungen, Vorzeichen/Tonarten, Intervall- &amp; Dreiklang-Gehör</span>
+    </div>
+    <div id="tlist"></div>
+    <button class="tbtn" style="background:#1e3a2e;border-color:#4ade80;margin-top:8px" onclick="startTest()">
+      <span>🧪 Gemischter Test (alle Themen)<span class="bdg" style="background:#14532d;color:#4ade80">NEU</span></span><span style="color:#64748b">›</span>
+    </button>
+  </div>
+  <div id="quiz">
+    <div class="hdr">
+      <button class="bk" onclick="goHome()">←</button>
+      <p id="qlbl" style="color:#a78bfa;font-size:12px;flex:1"></p>
+      <div class="scr"><span id="scc" style="color:#4ade80">✓0</span> <span style="color:#64748b">|</span> <span id="scw" style="color:#f87171">✗0</span></div>
+    </div>
+    <div class="card">
+      <p class="qt" id="qq"></p>
+      <p class="qs" id="qs" style="display:none"></p>
+      <div id="nwrap" style="display:none"></div>
+      <button class="pbtn" id="pbtn" onclick="playAudio()" style="display:none">🔊 Hörbeispiel abspielen</button>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="inp-row" id="inp-row" style="display:none">
+      <input class="inp" id="inp" placeholder="Antwort eingeben…" onkeydown="if(event.key==='Enter')submitInp()">
+      <button class="inp-go" onclick="submitInp()">OK</button>
+    </div>
+    <div id="fb" style="display:none"></div>
+    <button class="ttbtn" id="ttbtn" onclick="toggleTip()" style="display:none">💡 Tipp / Regel anzeigen</button>
+    <div class="tpbox" id="tpbox" style="display:none"><p class="tptxt" id="tptxt"></p></div>
+    <button class="nxtbtn" id="nxtbtn" onclick="nextQ()" style="display:none">Nächste Frage →</button>
+  </div>
+</div>
+<script>
+// ══════════════════════════════════════════════
+// PIANO AUDIO  (sampled-style via Web Audio)
+// ══════════════════════════════════════════════
+let _ac;
+const AC=()=>{if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();return _ac;};
+const f2f=m=>440*2**((m-69)/12);
+
+// Piano-like tone: fast attack, slow decay with harmonics
+function piano(ctx,midi,startTime,dur){
+  const freq=f2f(midi);
+  const g=ctx.createGain();
+  g.connect(ctx.destination);
+  // Fundamental + harmonics
+  [1,2,3,4,5].forEach((h,i)=>{
+    const o=ctx.createOscillator();
+    const hg=ctx.createGain();
+    o.type=i===0?'sine':i===1?'triangle':'sine';
+    o.frequency.value=freq*h;
+    const vol=[0.5,0.18,0.09,0.05,0.02][i];
+    o.connect(hg); hg.connect(g);
+    hg.gain.setValueAtTime(0,startTime);
+    hg.gain.linearRampToValueAtTime(vol,startTime+0.01);
+    hg.gain.exponentialRampToValueAtTime(vol*0.3,startTime+0.4);
+    hg.gain.exponentialRampToValueAtTime(0.0001,startTime+dur);
+    o.start(startTime); o.stop(startTime+dur+0.05);
+  });
+  g.gain.setValueAtTime(1,startTime);
+}
+
+const pMel=ms=>{const c=AC(),n=c.currentTime;ms.forEach((m,i)=>piano(c,m,n+i*0.85,1.4));};
+const pHar=ms=>{const c=AC(),n=c.currentTime;ms.forEach(m=>piano(c,m,n,2.2));};
+const pArp=ms=>{const c=AC(),n=c.currentTime;ms.forEach((m,i)=>piano(c,m,n+i*0.28,1.5));};
+const pMelThenHar=ms=>{
+  const c=AC(),n=c.currentTime;
+  ms.forEach((m,i)=>piano(c,m,n+i*0.82,1.2));
+  const after=n+ms.length*0.82+0.6;
+  ms.forEach(m=>piano(c,m,after,2.0));
+};
+
+let curAudio=null;
+function playAudio(){
+  if(!curAudio)return;
+  const{mel,har,arp,melhar}=curAudio;
+  if(melhar)pMelThenHar(melhar);
+  else{
+    if(mel)pMel(mel);
+    let d=mel?mel.length*900+500:0;
+    if(har)setTimeout(()=>pHar(har),d);
+    if(arp)setTimeout(()=>pArp(arp),d+(har?2400:0));
+  }
+}
+
+// ══════════════════════════════════════════════
+// CORRECT NOTE SPELLING
+// ══════════════════════════════════════════════
+const NATURAL_ST=[0,2,4,5,7,9,11];
+const STEP_NAMES=['C','D','E','F','G','A','H'];
+const DIAT_STEP=[0,0,1,2,2,3,3,4,5,5,6,6];
+function diatName(step,pc){
+  const nat=NATURAL_ST[step%7];
+  const diff=((pc-nat+12)%12);
+  const base=STEP_NAMES[step%7];
+  if(diff===0)return base;
+  if(diff===1){if(base==='E')return'Eis';if(base==='H')return'His';return base+'is';}
+  if(diff===11){if(base==='E')return'Es';if(base==='A')return'As';if(base==='H')return'B';return base+'es';}
+  return base;
+}
+const VF_BASE={C:'c',Cis:'c#',Ces:'cb',D:'d',Dis:'d#',Des:'db',E:'e',Eis:'e#',Es:'eb',F:'f',Fis:'f#',Fes:'fb',G:'g',Gis:'g#',Ges:'gb',A:'a',Ais:'a#',As:'ab',H:'b',His:'b#',B:'bb'};
+const VF_ACC_MAP={Cis:'#',Dis:'#',Eis:'#',Fis:'#',Gis:'#',Ais:'#',His:'#',Ces:'b',Des:'b',Es:'b',Fes:'b',Ges:'b',As:'b',B:'b'};
+function noteVFKey(name,midi){return`${VF_BASE[name]||'c'}/${Math.floor(midi/12)-1}`;}
+function noteAcc(name){return VF_ACC_MAP[name]||'';}
+const CH={
+  Dur:        {i:[0,4,7],d:'Große Terz (4HT) + kleine Terz (3HT). Hell, fröhlich.'},
+  Moll:       {i:[0,3,7],d:'Kleine Terz (3HT) + große Terz (4HT). Dunkel, wehmütig.'},
+  Vermindert: {i:[0,3,6],d:'Kl. Terz + kl. Terz (3+3 HT). Sehr spannungsvoll.'},
+  Übermäßig:  {i:[0,4,8],d:'Gr. Terz + gr. Terz (4+4 HT). Schrill, schwebend.'},
+};
+function spellChord(rootMidi,type){
+  const rpc=((rootMidi%12)+12)%12,rds=DIAT_STEP[rpc];
+  return CH[type].i.map((intv,idx)=>{
+    const midi=rootMidi+intv,pc=((midi%12)+12)%12,ds=(rds+idx*2)%7;
+    return{name:diatName(ds,pc),midi};
+  });
+}
+function spelledStr(notes){return notes.map(n=>n.name).join(' – ');}
+
+// ══════════════════════════════════════════════
+// VEXFLOW
+// ══════════════════════════════════════════════
+const VF=Vex.Flow;
+const VF_KEYS_DEF=['c','c#','d','eb','e','f','f#','g','ab','a','bb','b'];
+const VF_ACC_DEF =['' ,'#', '', 'b', '', '', '#',  '', 'b', '', 'b',  ''];
+function m2vf(midi){const pc=((midi%12)+12)%12,oct=Math.floor(midi/12)-1;return{key:`${VF_KEYS_DEF[pc]}/${oct}`,acc:VF_ACC_DEF[pc]};}
+function mkNoteVF(midi,dur,clef){const{key,acc}=m2vf(midi);const n=new VF.StaveNote({clef:clef||'treble',keys:[key],duration:dur||'q'});if(acc)n.addAccidental(0,new VF.Accidental(acc));return n;}
+function mkChordSpelled(notes,dur,clef){
+  const sorted=[...notes].sort((a,b)=>a.midi-b.midi);
+  const n=new VF.StaveNote({clef:clef||'treble',keys:sorted.map(x=>noteVFKey(x.name,x.midi)),duration:dur||'w'});
+  sorted.forEach(({name},i)=>{const acc=noteAcc(name);if(acc)n.addAccidental(i,new VF.Accidental(acc));});
+  return n;
+}
+function mkIntervalChord(m1,m2,clef){
+  const sorted=[m1,m2].sort((a,b)=>a-b),vs=sorted.map(m2vf);
+  const n=new VF.StaveNote({clef:clef||'treble',keys:vs.map(v=>v.key),duration:'w'});
+  vs.forEach(({acc},i)=>{if(acc)n.addAccidental(i,new VF.Accidental(acc));});
+  return n;
+}
+function elW(el){return Math.min((el.offsetWidth||400)-8,520);}
+function drawStave(el,W,H,clef){
+  el.innerHTML='';
+  const r=new VF.Renderer(el,VF.Renderer.Backends.SVG);
+  r.resize(W,H);const ctx=r.getContext();
+  const stave=new VF.Stave(10,18,W-22).addClef(clef||'treble').setContext(ctx);
+  stave.draw();return{ctx,stave};
+}
+function drawVoice(ctx,stave,notes,W,beats){
+  const v=new VF.Voice({num_beats:beats||4,beat_value:4}).setStrict(false).addTickables(notes);
+  new VF.Formatter().joinVoices([v]).format([v],W-80);
+  v.draw(ctx,stave);
+}
+function nwEl(){return document.getElementById('nwrap');}
+function doNotation(fn){
+  const el=nwEl();el.style.display='flex';
+  el.innerHTML='<p style="color:#94a3b8;font-size:12px;padding:12px">Lädt…</p>';
+  setTimeout(()=>{try{fn();}catch(e){el.innerHTML='<p style="color:#f87171;font-size:12px;padding:8px">Notation nicht verfügbar.</p>';console.error(e);}},90);
+}
+function renderSingleNote(midi,clef){
+  const el=nwEl(),W=elW(el),H=clef==='bass'?150:130;
+  const{ctx,stave}=drawStave(el,W,H,clef||'treble');
+  drawVoice(ctx,stave,[mkNoteVF(midi,'w',clef||'treble')],W);
+}
+function renderIntervalChord(m1,m2,clef){
+  const el=nwEl(),W=elW(el),H=clef==='bass'?150:130;
+  const{ctx,stave}=drawStave(el,W,H,clef||'treble');
+  drawVoice(ctx,stave,[mkIntervalChord(m1,m2,clef||'treble')],W);
+}
+function renderChordSpelled(notes,clef){
+  const el=nwEl(),W=elW(el),H=130;
+  const{ctx,stave}=drawStave(el,W,H,clef||'treble');
+  drawVoice(ctx,stave,[mkChordSpelled(notes,'w',clef||'treble')],W);
+}
+function renderScale(rootMidi,steps,clef){
+  const el=nwEl(),W=elW(el),H=clef==='bass'?150:130;
+  const{ctx,stave}=drawStave(el,W,H,clef||'treble');
+  const ms=[rootMidi];steps.forEach(s=>ms.push(ms[ms.length-1]+s));
+  drawVoice(ctx,stave,ms.map(m=>mkNoteVF(m,'q',clef||'treble')),W,8);
+}
+
+// Key signature notation (Noten mit Vorzeichen)
+function renderKeySig(sharps,flats,clef){
+  const el=nwEl(),W=elW(el),H=130;
+  el.innerHTML='';
+  const r=new VF.Renderer(el,VF.Renderer.Backends.SVG);
+  r.resize(W,H);const ctx=r.getContext();
+  const keyMap={0:'C',1:sharps?'G':'F',2:sharps?'D':'Bb',3:sharps?'A':'Eb',4:sharps?'E':'Ab',5:sharps?'B':'Db',6:sharps?'F#':'Gb',7:sharps?'C#':'Cb'};
+  const vfKey=keyMap[sharps||flats]||'C';
+  const stave=new VF.Stave(10,18,W-22).addClef(clef||'treble').addKeySignature(vfKey).setContext(ctx);
+  stave.draw();
+  // Whole rest as placeholder
+  const rest=new VF.StaveNote({clef:clef||'treble',keys:['b/4'],duration:'wr'});
+  const v=new VF.Voice({num_beats:4,beat_value:4}).setStrict(false).addTickables([rest]);
+  new VF.Formatter().joinVoices([v]).format([v],W-100);
+  v.draw(ctx,stave);
+}
+
+function renderCadence(){
+  const el=nwEl(),W=elW(el),H=130;
+  const{ctx,stave}=drawStave(el,W,H,'treble');
+  drawVoice(ctx,stave,[
+    mkChordSpelled([{name:'C',midi:60},{name:'E',midi:64},{name:'G',midi:67}],'w'),
+    mkChordSpelled([{name:'F',midi:65},{name:'A',midi:69},{name:'C',midi:72}],'w'),
+    mkChordSpelled([{name:'G',midi:67},{name:'H',midi:71},{name:'D',midi:74}],'w'),
+    mkChordSpelled([{name:'C',midi:60},{name:'E',midi:64},{name:'G',midi:67}],'w'),
+  ],W,16);
+}
+// Render cadence for given key (treble, I–IV–V–I block chords)
+function renderCadenceKey(rootMidi){
+  const I=spellChord(rootMidi,'Dur');
+  const IV=spellChord(rootMidi+5,'Dur');
+  const V=spellChord(rootMidi+7,'Dur');
+  const el=nwEl(),W=elW(el),H=130;
+  const{ctx,stave}=drawStave(el,W,H,'treble');
+  const up=notes=>notes.map(n=>({name:n.name,midi:n.midi+(n.midi<60?12:0)}));
+  drawVoice(ctx,stave,[
+    mkChordSpelled(up(I),'w'),
+    mkChordSpelled(up(IV),'w'),
+    mkChordSpelled(up(V),'w'),
+    mkChordSpelled(up(I),'w'),
+  ],W,16);
+}
+
+// ══════════════════════════════════════════════
+// INTERVAL NAMING
+// ══════════════════════════════════════════════
+const BASE_HT=[0,0,2,4,5,7,9,11,12];
+const PERF=new Set([1,4,5,8]);
+const SZ=['','Prime','Sekunde','Terz','Quarte','Quinte','Sexte','Septime','Oktave'];
+const IV_DESC={
+  'kleine Sekunde':    '1 HT. Sehr eng, reibend. (E→F, H→C)',
+  'große Sekunde':     '2 HT = 1 Ganzton. (C→D, G→A)',
+  'kleine Terz':       '3 HT. Typisch für Moll-Dreiklänge. (A→C, E→G)',
+  'große Terz':        '4 HT. Typisch für Dur-Dreiklänge. (C→E, G→H)',
+  'reine Quarte':      '5 HT. Offen, schwebend. (C→F, D→G)',
+  'übermäßige Quarte': '6 HT. Strebt nach oben. (C→Fis, Es→A)',
+  'verminderte Quinte':'6 HT. Strebt nach unten. (H→F, E→B)',
+  'reine Quinte':      '7 HT. Sehr stabil. (C→G, D→A)',
+  'kleine Sexte':      '8 HT. Umkehrung der großen Terz. (E→C)',
+  'große Sexte':       '9 HT. Warm klingend. (C→A)',
+  'kleine Septime':    '10 HT. Im Dominantseptakkord! (G→F)',
+  'große Septime':     '11 HT. Sehr spannungsvoll. (C→H)',
+  'reine Oktave':      '12 HT. Vollkommene Konsonanz. (C→C)',
+};
+const IV_POOL=Object.keys(IV_DESC);
+function calcInterval(mLow,mHigh){
+  const st=mHigh-mLow;if(st<=0)return{name:'reine Prime',st:0,desc:''};
+  const d1=DIAT_STEP[mLow%12],d2=DIAT_STEP[mHigh%12];
+  let dd=(d2-d1+7)%7;if(dd===0)dd=7;
+  const size=Math.min(dd+1,8),diff=st-BASE_HT[size];
+  let qual;
+  if(PERF.has(size)){qual=diff<-1?'doppelt verminderte':diff===-1?'verminderte':diff===0?'reine':diff===1?'übermäßige':'doppelt übermäßige';}
+  else{qual=diff<-1?'doppelt verminderte':diff===-1?'kleine':diff===0?'große':diff===1?'übermäßige':'doppelt übermäßige';}
+  const name=`${qual} ${SZ[size]}`;
+  return{name,st,desc:IV_DESC[name]||`${st} HT.`};
+}
+function genVI(base,maxST){
+  const pool=[1,2,3,4,5,6,7,8,9,10,11,12].filter(s=>s<=(maxST||12));
+  for(let i=0;i<40;i++){const st=pick(pool),top=base+st;if(DIAT_STEP[base%12]===DIAT_STEP[top%12]&&st<12)continue;return{st,top};}
+  return{st:7,top:base+7};
+}
+function wrongIV(correct,n=3){return shuf(IV_POOL.filter(x=>x!==correct)).slice(0,n);}
+const N_NAMES=['C','Cis','D','Es','E','F','Fis','G','As','A','B','H'];
+function mN(midi){return N_NAMES[((midi%12)+12)%12]+(Math.floor(midi/12)-1);}
+
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const MODES=[
+  {name:'Ionisch (Dur)', s:[2,2,1,2,2,2,1],root:60,t:'HT-Schritte: 3–4 und 7–8. Wie Dur-Tonleiter.'},
+  {name:'Dorisch',       s:[2,1,2,2,2,1,2],root:62,t:'HT-Schritte: 2–3 und 6–7. Moll mit großer Sexte.'},
+  {name:'Phrygisch',     s:[1,2,2,2,1,2,2],root:64,t:'HT-Schritte: 1–2 und 5–6. Moll mit kleiner Sekunde.'},
+  {name:'Lydisch',       s:[2,2,2,1,2,2,1],root:60,t:'HT-Schritte: 4–5 und 7–8. Dur mit übermäßiger Quarte.'},
+  {name:'Mixolydisch',   s:[2,2,1,2,2,1,2],root:60,t:'HT-Schritte: 3–4 und 6–7. Dur mit kleiner Septime.'},
+  {name:'Äolisch (Moll)',s:[2,1,2,2,1,2,2],root:57,t:'HT-Schritte: 2–3 und 5–6. Natürliche Molltonleiter.'},
+  {name:'Lokrisch',      s:[1,2,2,1,2,2,2],root:59,t:'HT-Schritte: 1–2 und 4–5. Sehr selten.'},
+];
+// All major keys with sharp/flat counts and MIDI root (octave 4)
+const ALL_KEYS=[
+  {name:'C-Dur', sign:'keine Vorzeichen', sharps:0,flats:0, midi:60},
+  {name:'G-Dur', sign:'1♯: Fis',          sharps:1,flats:0, midi:67},
+  {name:'D-Dur', sign:'2♯: Fis, Cis',     sharps:2,flats:0, midi:62},
+  {name:'A-Dur', sign:'3♯: Fis, Cis, Gis',sharps:3,flats:0, midi:57},
+  {name:'E-Dur', sign:'4♯: Fis, Cis, Gis, Dis',sharps:4,flats:0,midi:52},
+  {name:'H-Dur', sign:'5♯: Fis, Cis, Gis, Dis, Ais',sharps:5,flats:0,midi:59},
+  {name:'Fis-Dur',sign:'6♯: Fis, Cis, Gis, Dis, Ais, Eis',sharps:6,flats:0,midi:54},
+  {name:'F-Dur', sign:'1♭: B',             sharps:0,flats:1, midi:65},
+  {name:'B-Dur', sign:'2♭: B, Es',         sharps:0,flats:2, midi:58},
+  {name:'Es-Dur',sign:'3♭: B, Es, As',     sharps:0,flats:3, midi:63},
+  {name:'As-Dur',sign:'4♭: B, Es, As, Des',sharps:0,flats:4, midi:56},
+  {name:'Des-Dur',sign:'5♭: B, Es, As, Des, Ges',sharps:0,flats:5,midi:61},
+  {name:'Ges-Dur',sign:'6♭: B, Es, As, Des, Ges, Ces',sharps:0,flats:6,midi:54},
+];
+const D7MAP={
+  'C-Dur': {dom:'G', domMidi:55, n:['G','H','D','F'],    m:[55,59,62,65]},
+  'G-Dur': {dom:'D', domMidi:50, n:['D','Fis','A','C'],  m:[50,54,57,60]},
+  'D-Dur': {dom:'A', domMidi:57, n:['A','Cis','E','G'],  m:[57,61,64,67]},
+  'F-Dur': {dom:'C', domMidi:60, n:['C','E','G','B'],    m:[60,64,67,70]},
+  'B-Dur': {dom:'F', domMidi:53, n:['F','A','C','Es'],   m:[53,57,60,63]},
+  'Es-Dur':{dom:'B', domMidi:58, n:['B','D','F','As'],   m:[58,62,65,68]},
+};
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const scaleMs=(root,steps)=>{const ms=[root];steps.forEach(s=>ms.push(ms[ms.length-1]+s));return ms;};
+
+// ══════════════════════════════════════════════
+// GENERATORS
+// ══════════════════════════════════════════════
+
+// (1) Intervalle hören – play first, show notation AFTER answer
+function genIH(){
+  const base=rnd(60,71),{st,top}=genVI(base);
+  const iv=calcInterval(base,top);
+  return{topic:'🎧 Intervalle hören',
+    q:'Welches Intervall hörst du?',
+    // No notation until answered
+    notationAfter:()=>renderIntervalChord(base,top,'treble'),
+    audio:{melhar:[base,top]},  // melodisch dann harmonisch
+    opts:shuf([iv.name,...wrongIV(iv.name)]),ans:iv.name,
+    tip:'Höre erst melodisch (nacheinander), dann harmonisch (gleichzeitig).\nkleine Sekunde = sehr eng, reibend\ngroße Terz = dur-artig, fröhlich\nkleine Terz = moll-artig, dunkel\nreine Quinte = offen, stabil',
+    exp:`✓ ${iv.name}\n${iv.desc}`};
+}
+
+// (2) Dreiklänge hören – notation AFTER answer
+function genCH(){
+  const type=pick(Object.keys(CH)),root=rnd(55,67);
+  const notes=spellChord(root,type);
+  return{topic:'🎧 Dreiklänge hören',
+    q:'Welche Dreiklangsart hörst du? (D=Dur, M=Moll, V=Vermindert, Ü=Übermäßig)',
+    notationAfter:()=>renderChordSpelled(notes,'treble'),
+    audio:{arp:notes.map(n=>n.midi),har:notes.map(n=>n.midi)},
+    opts:shuf(Object.keys(CH)),ans:type,
+    tip:'Dur = hell/fröhlich\nMoll = dunkel/wehmütig\nVermindert = scharf, sehr spannungsvoll\nÜbermäßig = schwebend, fremd',
+    exp:`✓ ${type}: ${spelledStr(notes)}\n${CH[type].d}`};
+}
+
+// (3) Intervalle lesen Violin
+function genIRV(){
+  const base=rnd(60,72),{st,top}=genVI(base);
+  const iv=calcInterval(base,top);
+  return{topic:'🎼 Intervalle lesen (Violinschlüssel)',
+    q:'Bestimme das Intervall (Feinbestimmung!)',
+    sub:`${mN(base)} → ${mN(top)}`,
+    notation:()=>renderIntervalChord(base,top,'treble'),
+    audio:{melhar:[base,top]},
+    opts:shuf([iv.name,...wrongIV(iv.name)]),ans:iv.name,
+    tip:'1. Notennamen zählen → Intervallgröße\n2. Halbtöne zählen → Feinbestimmung\n\nEs→A: Quarte (4 Namen) + 6 HT = übermäßige Quarte\nH→F:  Quinte (5 Namen) + 6 HT = verminderte Quinte',
+    exp:`${mN(base)} → ${mN(top)} = ${st} HT\n✓ ${iv.name}\n${iv.desc}`};
+}
+
+// (4) Intervalle lesen Bass
+function genIRB(){
+  const base=rnd(41,52),{st,top}=genVI(base,9);
+  const iv=calcInterval(base,top);
+  return{topic:'🎼 Intervalle lesen (Bassschlüssel)',
+    q:'Bestimme das Intervall – Bassschlüssel!',
+    sub:`${mN(base)} → ${mN(top)}`,
+    notation:()=>renderIntervalChord(base,top,'bass'),
+    audio:{melhar:[base,top]},
+    opts:shuf([iv.name,...wrongIV(iv.name)]),ans:iv.name,
+    tip:'Bassschlüssel Linien (unten→oben): G2 H2 D3 F3 A3\nZwischenräume: A2 C3 E3 G3\n\n1. Notennamen zählen → Größe\n2. Halbtöne zählen → Feinbestimmung',
+    exp:`${mN(base)} → ${mN(top)} = ${st} HT\n✓ ${iv.name}\n${iv.desc}`};
+}
+
+// (5) Intervall notieren – only show base note, free text input
+function genIW(){
+  const base=rnd(60,70),{st,top}=genVI(base,9);
+  const iv=calcInterval(base,top);
+  const correct=N_NAMES[((top%12)+12)%12]; // just the note name without octave
+  return{topic:'✏️ Intervall notieren',
+    q:'Wie heißt der gesuchte Ton? (nur Notennamen, z.B. "Fis" oder "As")',
+    sub:`Ausgangston: ${mN(base)}  |  Intervall: ${iv.name} (${st} HT)`,
+    notation:()=>renderSingleNote(base,'treble'),   // only base note shown
+    notationAfter:()=>renderIntervalChord(base,top,'treble'), // solution shown after
+    audio:{melhar:[base,top]},
+    inputMode:true,
+    ans:correct,
+    altAns:null,
+    tip:`Zähle ${st} HT nach oben von ${mN(base)}.\nJede Taste (schwarz + weiß) = 1 HT.\n\n${iv.desc}`,
+    exp:`${mN(base)} + ${st} HT = ${correct}\n✓ ${iv.name}\n${iv.desc}`};
+}
+
+// (6) Kirchentonarten Theorie
+function genKT(){
+  const mode=pick(MODES);
+  const hps=mode.s.reduce((a,s,i)=>{if(s===1)a.push(`${i+1}–${i+2}`);return a;},[]).join(' und ');
+  const wrong=shuf(MODES.filter(m=>m.name!==mode.name)).slice(0,3).map(m=>m.name);
+  return{topic:'🎵 Kirchentonarten (Theorie)',
+    q:'Welche Kirchentonart hat diese Halbtonschritte?',
+    sub:`HT-Schritte zwischen den Stufen: ${hps}`,
+    opts:shuf([mode.name,...wrong]),ans:mode.name,
+    tip:'Ionisch:     3–4, 7–8\nDorisch:     2–3, 6–7\nPhrygisch:   1–2, 5–6\nLydisch:     4–5, 7–8\nMixolydisch: 3–4, 6–7\nÄolisch:     2–3, 5–6\nLokrisch:    1–2, 4–5',
+    exp:`✓ ${mode.name}\n${mode.t}`};
+}
+
+// (7) Kirchentonarten Noten
+function genKTN(){
+  const mode=pick(MODES);
+  const hps=mode.s.reduce((a,s,i)=>{if(s===1)a.push(`${i+1}–${i+2}`);return a;},[]).join(' und ');
+  const wrong=shuf(MODES.filter(m=>m.name!==mode.name)).slice(0,3).map(m=>m.name);
+  return{topic:'🎵 Kirchentonarten (Noten)',
+    q:'Welche Kirchentonart / Tonleiter siehst und hörst du?',
+    sub:`Startton: ${mN(mode.root)}`,
+    notation:()=>renderScale(mode.root,mode.s,'treble'),
+    audio:{mel:scaleMs(mode.root,mode.s)},
+    opts:shuf([mode.name,...wrong]),ans:mode.name,
+    tip:`HT-Schritte dieser Tonleiter: ${hps}\n\nIonisch:     3–4, 7–8\nDorisch:     2–3, 6–7\nPhrygisch:   1–2, 5–6\nLydisch:     4–5, 7–8\nMixolydisch: 3–4, 6–7\nÄolisch:     2–3, 5–6\nLokrisch:    1–2, 4–5`,
+    exp:`✓ ${mode.name}\n${mode.t}`};
+}
+
+// (8) Umkehrungen benennen – free text, notation shown
+function genCN(){
+  const type=pick(Object.keys(CH)),inv=pick(['Grundstellung','6','6/4']);
+  const rootMidi=rnd(57,67);
+  const spelled=spellChord(rootMidi,type);
+  let dispNotes;
+  if(inv==='Grundstellung'){dispNotes=[...spelled];}
+  else if(inv==='6'){dispNotes=[spelled[1],spelled[2],{name:spelled[0].name,midi:spelled[0].midi+12}];}
+  else{dispNotes=[spelled[2],{name:spelled[0].name,midi:spelled[0].midi+12},{name:spelled[1].name,midi:spelled[1].midi+12}];}
+  const iL=i=>i==='Grundstellung'?'Grundstellung':i==='6'?'Sextakkord':i==='6/4'?'Quartsextakkord':'';
+  // Expected answer: e.g. "Cis-Moll, Sextakkord" or "G-Dur, Grundstellung"
+  const correct=`${spelled[0].name}-${type}, ${iL(inv)}`;
+  const ot=pick(Object.keys(CH).filter(t=>t!==type));
+  const oi=pick(['Grundstellung','6','6/4'].filter(i=>i!==inv));
+  const altSpelled=spellChord(rootMidi+3,type);
+  const wrong=[
+    `${spelled[0].name}-${ot}, ${iL(inv)}`,
+    `${altSpelled[0].name}-${type}, ${iL(inv)}`,
+    `${spelled[0].name}-${type}, ${iL(oi)}`,
+  ];
+  return{topic:'🔄 Umkehrungen benennen',
+    q:'Benenne den Dreiklang: Grundton-Typ, Stellung (z.B. "G-Dur, Sextakkord")',
+    notation:()=>renderChordSpelled(dispNotes,'treble'),
+    audio:{har:dispNotes.map(n=>n.midi),arp:dispNotes.map(n=>n.midi)},
+    inputMode:true,
+    opts:shuf([correct,...wrong]),  // kept as fallback MC
+    useMC:true,  // use multiple choice for this one
+    ans:correct,
+    tip:'Schritt 1: Intervalle berechnen → Dreiklangsart\nSchritt 2: Unterster Ton ist…\n  = Grundton → Grundstellung\n  = Terz     → Sextakkord\n  = Quinte   → Quartsextakkord\n\nFormat: "Grundton-Typ, Stellung"\nz.B. G-Dur, Grundstellung\nz.B. Cis-Moll, Sextakkord',
+    exp:`✓ ${correct}\n\n${CH[type].d}\nGrundstellung: Grundton unten | Sextakkord: Terz unten | Quartsextakkord: Quinte unten`};
+}
+
+// (9) Dominantseptakkord – show tonic chord, ask for V7 → free text
+function genD7(){
+  const keys=Object.keys(D7MAP),key=pick(keys);
+  const{dom,domMidi,n,m}=D7MAP[key];
+  const keyData=ALL_KEYS.find(k=>k.name===key);
+  const tonicMidi=keyData?keyData.midi:60;
+  const tonicNotes=spellChord(tonicMidi,'Dur');
+  const notesStr=n.join(' – ');
+  return{topic:'🎹 Dominantseptakkord',
+    q:`Schreibe den Dominantseptakkord (V7) der gezeigten Durtonart.\nNoten durch Bindestrich trennen, z.B. "G-H-D-F"`,
+    sub:`Gezeigt: I. Stufe (Tonika) der gesuchten Tonart`,
+    notation:()=>renderChordSpelled(tonicNotes,'treble'),
+    audio:{har:tonicNotes.map(x=>x.midi)},
+    notationAfter:()=>renderChordSpelled(n.map((name,i)=>({name,midi:m[i]})),'treble'),
+    inputMode:true,
+    ans:notesStr,       // "G-H-D-F"
+    ansAlt:n.join('-'), // same but with dashes
+    tip:`V7 = Grundton + große Terz (4HT) + reine Quinte (7HT) + kleine Septime (10HT)\nDominante = 5. Stufe (7 HT über Grundton)\n\nBeispiel C-Dur: Dominante = G → G-H-D-F`,
+    exp:`Tonart: ${key}  |  Dominante: ${dom}\nV7 = ${notesStr}\nAufbau: Grundton – gr.Terz(4HT) – r.Quinte(7HT) – kl.Septime(10HT)`};
+}
+
+// (10) Vorzeichen & Tonarten – show key signature, ask name; OR show name, ask accidentals
+function genKS(){
+  const key=pick(ALL_KEYS);
+  const mode=rnd(0,1); // 0 = show sig, ask name; 1 = show name, ask sig (free text)
+  if(mode===0){
+    const others=shuf(ALL_KEYS.filter(k=>k.name!==key.name)).slice(0,3).map(k=>k.name);
+    return{topic:'🔑 Vorzeichen & Tonarten',
+      q:'Zu welcher Dur-Tonart gehört diese Vorzeichnung?',
+      notation:()=>renderKeySig(key.sharps,key.flats,'treble'),
+      opts:shuf([key.name,...others]),ans:key.name,
+      tip:'Kreuze (♯): letztes ♯ + 1 HT nach oben = Grundton\n  Reihenfolge ♯: Fis–Cis–Gis–Dis–Ais–Eis\nBe (♭): vorletztes ♭ = Grundton (Ausnahme: 1♭ = F-Dur)\n  Reihenfolge ♭: B–Es–As–Des–Ges–Ces',
+      exp:`✓ ${key.name} – ${key.sign}`};
+  } else {
+    return{topic:'🔑 Vorzeichen & Tonarten',
+      q:`Welche Vorzeichen hat ${key.name}?\n(z.B. "2♯: Fis, Cis" oder "keine Vorzeichen")`,
+      inputMode:true,
+      ans:key.sign,
+      tip:'Quintenzirkel ♯: C→G→D→A→E→H→Fis\nQuintenzirkel ♭: C→F→B→Es→As→Des→Ges',
+      exp:`✓ ${key.name} – ${key.sign}`};
+  }
+}
+
+// (11) Kadenzen – multiple question types with notation
+function genCAD(){
+  const cadKeys=[
+    {name:'C-Dur',midi:60},{name:'G-Dur',midi:55},{name:'F-Dur',midi:53},{name:'D-Dur',midi:50},
+  ];
+  const variant=rnd(0,4);
+
+  if(variant===0){
+    // Stufen benennen
+    const qs=[
+      {q:'Welche Stufen bilden eine einfache Kadenz?',opts:['I–IV–V–I','I–II–V–I','I–V–I','IV–V–I–IV'],ans:'I–IV–V–I',notation:()=>renderCadence(),exp:'Einfache Kadenz: T(I)–S(IV)–D(V)–T(I)\nTonika→Subdominante→Dominante→Tonika'},
+      {q:'Wie heißen die Funktionen I–IV–V?',opts:['Tonika–Subdominante–Dominante','Tonika–Dominante–Subdominante','Subdominante–Tonika–Dominante','Dominante–Tonika–Subdominante'],ans:'Tonika–Subdominante–Dominante',exp:'I=Tonika (Ruhepunkt)\nIV=Subdominante (Bewegung weg)\nV=Dominante (Spannung, strebt zurück)'},
+    ];
+    return{topic:'📐 Kadenzen',...pick(qs),tip:'T=Tonika(I), S=Subdominante(IV), D=Dominante(V)'};
+  }
+  if(variant===1){
+    // Leitton-Frage mit Notenbeispiel
+    const k=pick(cadKeys);
+    const dom7=D7MAP[k.name];
+    return{topic:'📐 Kadenzen',
+      q:`In einer Kadenz in ${k.name}: Der V7-Akkord (Dominante) ist sichtbar. Welcher Ton ist der Leitton und warum muss er notiert werden?`,
+      notation:()=>renderChordSpelled(dom7.n.map((name,i)=>({name,midi:dom7.m[i]})),'treble'),
+      opts:[
+        `${dom7.n[1]} – er ist die 7. Stufe von ${k.name} und strebt einen HT nach oben`,
+        `${dom7.n[0]} – die Quinte braucht immer ein Vorzeichen`,
+        `${dom7.n[3]} – die Septime muss immer tiefer notiert werden`,
+        `${dom7.n[2]} – die Quinte ist der Leitton`,
+      ],
+      ans:`${dom7.n[1]} – er ist die 7. Stufe von ${k.name} und strebt einen HT nach oben`,
+      tip:'Der Leitton = 7. Stufe der Tonart = 1 HT unter der Oktave\nEr „leitet" (strebt) einen HT nach oben zur Tonika.',
+      exp:`Leitton in ${k.name} = ${dom7.n[1]}\nEr liegt einen HT unter ${dom7.n[0]+12>dom7.m[0]?'der Oktave':dom7.n[0]}.\nWenn ${k.name} nicht vorgezeichnet ist (z.B. Kadenz in C-Dur), muss ${dom7.n[1]} als Vorzeichen notiert werden!`};
+  }
+  if(variant===2){
+    // Stimmführung
+    return{topic:'📐 Kadenzen',
+      q:'Was bedeutet „gleichbleibende Töne verbinden" in der vierstimmigen Kadenz?',
+      notation:()=>renderCadence(),
+      opts:['Töne, die in zwei aufeinanderfolgenden Akkorden vorkommen, in derselben Stimme halten und mit Haltebogen verbinden','Alle Stimmen gleichzeitig bewegen','Oberstimme immer halten','Parallel in allen Stimmen gehen'],
+      ans:'Töne, die in zwei aufeinanderfolgenden Akkorden vorkommen, in derselben Stimme halten und mit Haltebogen verbinden',
+      tip:'Gilt für alle vier Stimmen (Sopran, Alt, Tenor, Bass).\nHaltebogen = Tie (verbindet zwei gleiche Töne).',
+      exp:'Gleich bleibende Töne werden in derselben Stimme gehalten (Haltebogen).\nDas erleichtert die Stimmführung und vermeidet unnötige Sprünge.\nGilt für alle 4 Stimmen: Sopran, Alt, Tenor, Bass.'};
+  }
+  if(variant===3){
+    // Welche Stufe fehlt – pick a key and show I-IV-? and ask what V is
+    const k=pick(cadKeys);
+    const dom=D7MAP[k.name];
+    return{topic:'📐 Kadenzen',
+      q:`Was ist die Dominante (V. Stufe / V7) in ${k.name}?\nGib die 4 Töne ein, z.B. "G-H-D-F"`,
+      notation:()=>renderCadenceKey(ALL_KEYS.find(x=>x.name===k.name).midi),
+      inputMode:true,
+      ans:dom.n.join('-'),
+      tip:`Dominante = 5. Stufe = 7 HT über dem Grundton.\nIn ${k.name}: Grundton ${dom.n[0].replace(/\d/,'')} (Anfang des V7)\nV7 = Grundton + gr.Terz(4HT) + r.Quinte(7HT) + kl.Septime(10HT)`,
+      exp:`Dominante in ${k.name} = ${dom.dom}\nV7 = ${dom.n.join('–')}`};
+  }
+  // variant===4: Vierstimmigkeit Frage
+  return{topic:'📐 Kadenzen',
+    q:'Für welche vier Stimmen wird eine vierstimmige Kadenz (SATB) notiert?',
+    opts:['Sopran, Alt, Tenor, Bass','Sopran, Mezzosopran, Tenor, Bariton','Oberstimme, Mittelstimme, Unterstimme, Bass','Violinschlüssel, Bratschenschlüssel, Bassschlüssel, Kontrabassschlüssel'],
+    ans:'Sopran, Alt, Tenor, Bass',
+    notation:()=>renderCadence(),
+    tip:'S=Sopran (höchste Frauenstimme)\nA=Alt (tiefere Frauenstimme)\nT=Tenor (höhere Männerstimme)\nB=Bass (tiefste Männerstimme)\nNotiert: Sopran+Alt im Violinschlüssel, Tenor+Bass im Bassschlüssel.',
+    exp:'SATB = Sopran, Alt, Tenor, Bass\nViolinschlüssel: Sopran (Hälse oben) + Alt (Hälse unten)\nBassschlüssel: Tenor (Hälse oben) + Bass (Hälse unten)'};
+}
+
+// ══════════════════════════════════════════════
+// TOPICS
+// ══════════════════════════════════════════════
+const TOPICS=[
+  {key:'ih', label:'🎧 Intervalle hören',          gen:genIH, weak:true},
+  {key:'ch', label:'🎧 Dreiklänge hören',           gen:genCH, weak:true},
+  {key:'irv',label:'🎼 Intervalle lesen (Violin)',  gen:genIRV,weak:false},
+  {key:'irb',label:'🎼 Intervalle lesen (Bass)',    gen:genIRB,weak:false},
+  {key:'iw', label:'✏️  Intervall notieren',         gen:genIW, weak:false},
+  {key:'kt', label:'🎵 Kirchentonarten (Theorie)', gen:genKT, weak:false},
+  {key:'ktn',label:'🎵 Kirchentonarten (Noten)',   gen:genKTN,weak:false},
+  {key:'cn', label:'🔄 Umkehrungen benennen',      gen:genCN, weak:true},
+  {key:'d7', label:'🎹 Dominantseptakkord',        gen:genD7, weak:false},
+  {key:'ks', label:'🔑 Vorzeichen & Tonarten',     gen:genKS, weak:true},
+  {key:'cd', label:'📐 Kadenzen',                  gen:genCAD,weak:false},
+];
+
+// ══════════════════════════════════════════════
+// STATE & UI
+// ══════════════════════════════════════════════
+let curTopic=null,curQ=null,score={c:0,w:0},tipOn=false;
+
+function startTest(){
+  // Virtual topic that cycles randomly through all generators
+  const testTopic={
+    label:'🧪 Gemischter Test',
+    gen:()=>pick(TOPICS).gen()
+  };
+  start(testTopic);
+}
+function buildHome(){
+  const l=document.getElementById('tlist');l.innerHTML='';
+  TOPICS.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tbtn'+(t.weak?' wk':'');
+    b.innerHTML=`<span>${t.label}${t.weak?'<span class="bdg">Schwerpunkt</span>':''}</span><span style="color:#64748b">›</span>`;
+    b.onclick=()=>start(t);l.appendChild(b);
+  });
+}
+function goHome(){document.getElementById('home').style.display='';document.getElementById('quiz').style.display='none';}
+function start(t){curTopic=t;score={c:0,w:0};tipOn=false;document.getElementById('home').style.display='none';document.getElementById('quiz').style.display='block';document.getElementById('qlbl').textContent=t.label;nextQ();}
+function nextQ(){try{curQ=curTopic.gen();tipOn=false;renderQ();}catch(e){console.error(e);document.getElementById('qq').textContent='⚠️ Fehler – bitte Nächste Frage drücken.';document.getElementById('nxtbtn').style.display='block';}}
+
+function renderQ(){
+  const q=curQ;
+  document.getElementById('qq').textContent=q.q;
+  const qsEl=document.getElementById('qs');
+  qsEl.style.display=q.sub?'':'none';if(q.sub)qsEl.textContent=q.sub;
+
+  // notation: show now if q.notation, hide if only q.notationAfter
+  const nw=nwEl();nw.style.display='none';
+  if(q.notation)doNotation(q.notation);
+
+  curAudio=q.audio||null;
+  document.getElementById('pbtn').style.display=q.audio?'':'none';
+
+  // Input mode or MC
+  const optsEl=document.getElementById('opts');optsEl.innerHTML='';
+  const inpRow=document.getElementById('inp-row');
+  inpRow.style.display='none';
+  const inpEl=document.getElementById('inp');
+  inpEl.value=''; inpEl.disabled=false;
+  inpRow.querySelector('button').disabled=false;
+
+  if(q.inputMode && !q.useMC){
+    inpRow.style.display='flex';
+    setTimeout(()=>document.getElementById('inp').focus(),200);
+  } else {
+    q.opts.forEach(opt=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=opt;
+      b.onclick=()=>choose(opt);optsEl.appendChild(b);
+    });
+  }
+
+  document.getElementById('fb').style.display='none';
+  document.getElementById('ttbtn').style.display=q.tip?'':'none';
+  document.getElementById('ttbtn').textContent='💡 Tipp / Regel anzeigen';
+  document.getElementById('tpbox').style.display='none';
+  document.getElementById('tptxt').textContent=q.tip||'';
+  document.getElementById('nxtbtn').style.display='none';
+  document.getElementById('scc').textContent='✓'+score.c;
+  document.getElementById('scw').textContent='✗'+score.w;
+}
+
+// Normalize answer for flexible matching
+function norm(s){return s.trim().toLowerCase().replace(/[–-]/g,'-').replace(/\s+/g,'');}
+
+function submitInp(){
+  const val=document.getElementById('inp').value;
+  if(!val.trim())return;
+  // For Dominantseptakkord: accept "G-H-D-F" or "G–H–D–F" etc.
+  const q=curQ;
+  const userN=norm(val);
+  const ansN=norm(q.ans);
+  const ok=userN===ansN||(q.ansAlt&&userN===norm(q.ansAlt));
+  document.getElementById('inp').disabled=true;
+  document.getElementById('inp-row').querySelector('button').disabled=true;
+  showFeedback(ok, val);
+}
+function choose(opt){
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===curQ.ans)b.classList.add('ok');else if(b.textContent===opt&&opt!==curQ.ans)b.classList.add('bad');else b.classList.add('dim');});
+  showFeedback(opt===curQ.ans, opt);
+}
+function showFeedback(ok, given){
+  if(ok)score.c++;else score.w++;
+  document.getElementById('scc').textContent='✓'+score.c;
+  document.getElementById('scw').textContent='✗'+score.w;
+  // Show notation after answer if applicable
+  const q=curQ;
+  if(q.notationAfter)doNotation(q.notationAfter);
+  const fb=document.getElementById('fb');
+  fb.style.display='';fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML=`<p class="fbt ${ok?'ok':'bad'}">${ok?'✓ Richtig!':'✗ Falsch! (Deine Antwort: '+given+')'}</p><p class="fbx">${q.exp}</p>`;
+  document.getElementById('nxtbtn').style.display='block';
+}
+function toggleTip(){tipOn=!tipOn;document.getElementById('tpbox').style.display=tipOn?'':'none';document.getElementById('ttbtn').textContent=tipOn?'▲ Tipp ausblenden':'💡 Tipp / Regel anzeigen';}
+
+buildHome();
+</script>
+</body>
+</html>
