@@ -5,10 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#1a1a2e">
 <title>Musiktheorie Trainer</title>
-<link rel="manifest" href="manifest.json">
+<script>
+// Inline manifest as data URI – no separate file needed
+const manifestData = {
+  name: "Musiktheorie Trainer",
+  short_name: "Musiktheorie",
+  start_url: window.location.href,
+  display: "standalone",
+  background_color: "#1a1a2e",
+  theme_color: "#1a1a2e",
+  orientation: "portrait",
+  icons: [{src:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAABmJLR0QA/wD/AP+gvaeTAAAAN0lEQVR4nO3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMBxAABHgAAAABJRU5ErkJggg==",sizes:"100x100",type:"image/png"}]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const url = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = url;
+document.currentScript.after(link);
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vexflow/3.0.9/vexflow-min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
